@@ -6,13 +6,13 @@ const signupForm = document.getElementById('signupForm');
 
 function returnUrl() {
     const requested = new URLSearchParams(location.search).get('next');
-    if (!requested) return new URL('../ser.html', location.href).href;
+    if (!requested) return new URL('index.html', location.href).href;
     try {
         const target = new URL(requested, location.href);
-        const loginPath = new URL('log.html', location.href).pathname;
-        if (target.origin === location.origin && target.pathname !== loginPath && !target.pathname.endsWith('/login/log.html')) return target.href;
+        const loginPath = new URL('login.html', location.href).pathname;
+        if (target.origin === location.origin && target.pathname !== loginPath && !target.pathname.endsWith('/login.html')) return target.href;
     } catch (_) {}
-    return new URL('../ser.html', location.href).href;
+    return new URL('index.html', location.href).href;
 }
 
 function setView(view) {
@@ -35,7 +35,7 @@ async function sendAuth(action, payload) {
         options.headers = {'Content-Type':'application/json'};
         options.body = JSON.stringify(payload);
     }
-    const response = await fetch(`log.php?action=${action}`, options);
+    const response = await fetch(`api/auth.php?action=${action}`, options);
     const result = await response.json();
     const successful = action === 'session' ? response.ok : result.status === 'success';
     if (!response.ok || !successful) throw new Error(result.message || 'حصلت مشكلة، حاول مرة تانية.');
@@ -52,7 +52,7 @@ async function googleCredential(response) {
 }
 
 window.googleCredential = googleCredential;
-fetch('log.php?action=google-csrf', {credentials:'same-origin'}).then(response => response.json()).then(data => {
+fetch('api/auth.php?action=google-csrf', {credentials:'same-origin'}).then(response => response.json()).then(data => {
     googleCsrf = data.csrf || '';
     const clientId = document.querySelector('meta[name="google-client-id"]').content;
     if (googleCsrf && window.google?.accounts?.id) {

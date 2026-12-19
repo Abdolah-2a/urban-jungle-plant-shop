@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadProducts() {
-        products = (await api('../api/products.php')).products;
+        products = (await api('api/products.php')).products;
         $('categories').innerHTML = [...new Set(products.map(p => p.category))].map(c => `<option value="${esc(c)}">`).join('');
         $('productRows').innerHTML = products.map(p => `
             <tr>
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadOrders() {
-        const { orders } = await api('../api/orders.php');
+        const { orders } = await api('api/orders.php');
         $('orderRows').innerHTML = orders.map(o => `
             <tr>
                 <td>${o.id}</td><td>${esc(o.customer_name)}<div class="small text-secondary">${esc(o.email)}</div></td>
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const product = products.find(p => p.id === Number(del.dataset.delete));
             if (!confirm(`حذف "${product.name}"؟ الطلبات القديمة هتفضل محفوظة.`)) return;
             try {
-                await api(`../api/products.php?id=${product.id}`, 'DELETE', {});
+                await api(`api/products.php?id=${product.id}`, 'DELETE', {});
                 flash('اتحذفت النبتة.');
                 loadProducts();
             } catch (error) { flash(error.message, 'danger'); }
@@ -96,8 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
         body.price = Number(body.price);
         body.pet_safe = $('f-pet_safe').checked;
         try {
-            if (editingId) await api(`../api/products.php?id=${editingId}`, 'PUT', body);
-            else await api('../api/products.php', 'POST', body);
+            if (editingId) await api(`api/products.php?id=${editingId}`, 'PUT', body);
+            else await api('api/products.php', 'POST', body);
             modal.hide();
             flash(editingId ? 'اتعدلت النبتة.' : 'اتضافت النبتة.');
             loadProducts();
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Only show the panel to admins
-    api('../login/log.php?action=session').then(session => {
+    api('api/auth.php?action=session').then(session => {
         if (!session.user?.is_admin) { $('denied').classList.remove('d-none'); return; }
         $('panel').classList.remove('d-none');
         loadProducts().catch(error => flash(error.message, 'danger'));

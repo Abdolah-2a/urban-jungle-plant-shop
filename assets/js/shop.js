@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const money = value => new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(value) + ' ج.م';
     // Product text is editable by the admin, so escape it before putting it in HTML
     const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    const loginUrl = (next = location.href) => `../login/log.html?next=${encodeURIComponent(next)}`;
+    const loginUrl = (next = location.href) => `login.html?next=${encodeURIComponent(next)}`;
 
     function showToast(text) {
         $('toastBody').textContent = text;
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- user ----------
     async function refreshUser() {
         try {
-            const result = await api('../login/log.php?action=session');
+            const result = await api('api/auth.php?action=session');
             currentUser = result.authenticated ? result.user : null;
         } catch (_) { currentUser = null; }
         const link = document.querySelector('.login-link');
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.href = currentUser ? '#' : loginUrl();
         link.onclick = currentUser ? event => {
             event.preventDefault();
-            api('../login/log.php?action=logout', 'POST', {}).finally(() => location.reload());
+            api('api/auth.php?action=logout', 'POST', {}).finally(() => location.reload());
         } : null;
         $('adminItem').classList.toggle('d-none', !currentUser?.is_admin);
     }
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProducts() {
         try {
-            products = (await api('../api/products.php')).products;
+            products = (await api('api/products.php')).products;
             const top = Math.max(50, Math.ceil(Math.max(...products.map(p => p.price), 0) / 50) * 50);
             maxPrice.max = top;
             maxPrice.value = top;
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function updateCart(body) {
         try {
-            cart = await api('../api/cart.php', 'POST', body);
+            cart = await api('api/cart.php', 'POST', body);
             renderCart();
             return true;
         } catch (error) {
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const submit = form.querySelector('[type="submit"]');
         submit.disabled = true;
         try {
-            const result = await api('../api/orders.php', 'POST', {
+            const result = await api('api/orders.php', 'POST', {
                 name: $('custName').value.trim(),
                 phone: $('custPhone').value.trim(),
                 address: $('custAddress').value.trim()
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- start ----------
     document.querySelector('.login-link').href = loginUrl();
-    Promise.all([refreshUser(), loadProducts(), api('../api/cart.php').then(data => { cart = data; renderCart(); }).catch(() => renderCart())])
+    Promise.all([refreshUser(), loadProducts(), api('api/cart.php').then(data => { cart = data; renderCart(); }).catch(() => renderCart())])
         .then(() => {
             if (new URLSearchParams(location.search).get('checkout') === '1') {
                 history.replaceState(null, '', location.pathname);

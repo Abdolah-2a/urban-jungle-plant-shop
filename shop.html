@@ -10,14 +10,14 @@
     <!-- Tailwind: product cards. Prefixed with tw- and without its CSS reset so it doesn't fight Bootstrap -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { prefix: 'tw-', corePlugins: { preflight: false } };</script>
-    <link rel="stylesheet" href="shop.css">
+    <link rel="stylesheet" href="assets/css/main.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-    <script src="shop.js" defer></script>
+    <script src="assets/js/shop.js" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-md sticky-top site-nav" aria-label="القائمة الرئيسية">
         <div class="container">
-            <a class="navbar-brand brand" href="../ser.html">غُصن <span>🌿</span> <small>Urban Jungle</small></a>
+            <a class="navbar-brand brand" href="index.html">غُصن <span>🌿</span> <small>Urban Jungle</small></a>
             <button class="btn cart-btn order-md-last ms-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartPanel" aria-controls="cartPanel">
                 سلتي <span id="cartCount" class="badge rounded-pill">0</span>
             </button>
@@ -26,11 +26,11 @@
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav ms-auto gap-md-3">
-                    <li class="nav-item"><a class="nav-link" href="../ser.html">الرئيسية</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.html">الرئيسية</a></li>
                     <li class="nav-item"><a class="nav-link active" aria-current="page" href="shop.html">المتجر</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../about/about.html">من نحن</a></li>
-                    <li class="nav-item d-none" id="adminItem"><a class="nav-link" href="../admin/admin.html">لوحة الأدمن</a></li>
-                    <li class="nav-item"><a class="nav-link login-link" href="../login/log.html">تسجيل الدخول</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about.html">من نحن</a></li>
+                    <li class="nav-item d-none" id="adminItem"><a class="nav-link" href="admin.html">لوحة الأدمن</a></li>
+                    <li class="nav-item"><a class="nav-link login-link" href="login.html">تسجيل الدخول</a></li>
                 </ul>
             </div>
         </div>
@@ -46,6 +46,8 @@
 
         <div class="row g-4" id="plants">
             <aside class="col-lg-3">
+                <button class="btn btn-outline-success w-100 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filtersBox" aria-expanded="false" aria-controls="filtersBox">فلترة وترتيب ▾</button>
+                <div class="collapse d-lg-block mt-3 mt-lg-0" id="filtersBox">
                 <form id="filters" class="filters p-3" aria-label="فلترة النباتات">
                     <h2 class="h5 mb-3">فلترة</h2>
                     <label class="form-label" for="search">بحث</label>
@@ -85,6 +87,7 @@
                     </div>
                     <button class="btn btn-outline-secondary w-100" type="reset">مسح الفلاتر</button>
                 </form>
+                </div>
             </aside>
 
             <section class="col-lg-9">
@@ -96,7 +99,7 @@
 
     <footer class="site-footer py-4 mt-5">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
-            <a href="../ser.html">غُصن 🌿</a><span>نباتات صغيرة، فرق كبير.</span><a href="../about/about.html">عن المشتل</a>
+            <a href="index.html">غُصن 🌿</a><span>نباتات صغيرة، فرق كبير.</span><a href="about.html">عن المشتل</a>
         </div>
     </footer>
 
