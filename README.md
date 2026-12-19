@@ -32,7 +32,7 @@ An online plant shop built for **CET214 Web Programming** (Fall 2026/2027). The 
 | Responsive design | 3 product columns on desktop, 2 on tablet, 1 on phone; collapsible navbar and filters |
 | Bootstrap | Grid, navbar, cart offcanvas, checkout modal and form, admin tables and form |
 | Tailwind CSS | Product cards and their badges |
-| Extra | Home page plant recommender that scores plants by temperature, humidity, light and the user's text |
+| Extra | Home page plant recommender: Google Gemini picks plants from the shop's own catalog based on the customer's text, temperature, humidity, light and pets. If Gemini is unavailable, an offline scorer in the browser answers instead |
 
 ## Tech stack
 
@@ -43,6 +43,7 @@ An online plant shop built for **CET214 Web Programming** (Fall 2026/2027). The 
 | Interactivity | Vanilla JavaScript (`fetch`, DOM) |
 | Backend | PHP 8 with `mysqli` prepared statements |
 | Database | MySQL / MariaDB (XAMPP) |
+| AI | Google Gemini API (`gemini-3.5-flash-lite`), called from PHP only |
 
 Bootstrap and Tailwind are loaded together. Tailwind is configured with the `tw-` prefix and its CSS reset (preflight) disabled, so the two never override each other.
 
@@ -60,7 +61,8 @@ urban-jungle-plant-shop/
 │   ├── auth.php          signup, login, logout, session, Google sign-in
 │   ├── products.php      product CRUD
 │   ├── cart.php          session cart
-│   └── orders.php        checkout + order list
+│   ├── orders.php        checkout + order list
+│   └── gemini.php        AI plant recommender (Gemini)
 ├── includes/
 │   └── db.php            shared: .env config, MySQL connection, session, auth helpers
 ├── database/
@@ -72,7 +74,7 @@ urban-jungle-plant-shop/
 │   └── img/team/         team photos
 ├── docs/screenshots/     images used in this README
 │
-├── .env.example          database settings template
+├── .env.example          database + Gemini key settings template
 └── README.md
 ```
 
@@ -213,6 +215,20 @@ Content-Type: application/json
 
 `GET` returns the logged-in user's orders, or every order for an admin.
 
+### Plant recommender: `api/gemini.php`
+
+```http
+POST /api/gemini.php
+Content-Type: application/json
+
+{ "message": "عايز نبات سهل للصالة وعندي قطة" }
+```
+```json
+{ "status": "success", "reply": "- نبات العنكبوت (Spider Plant): سهل العناية ويتحمل الإضاءة الضعيفة، وآمن للقطط." }
+```
+
+PHP reads every product from the database, adds the list to the prompt, and asks Gemini to recommend 1 to 3 plants **only from that list**. Questions that are not about choosing a plant are politely declined. Messages are limited to 1000 characters, and each visitor must wait 3 seconds between questions. If the key is missing or Gemini fails, the endpoint returns an error and `home.js` falls back to the offline scorer.
+
 ### Auth: `api/auth.php?action=...`
 
 | Action | Method | Body |
@@ -233,6 +249,7 @@ Content-Type: application/json
 - Product text is escaped before it is inserted into the page (no stored XSS from the admin form).
 - Requests that change data must be JSON, which blocks cross-site form submissions.
 - Login shows the same message for an unknown email and a wrong password.
+- The Gemini API key lives only in `.env` on the server (ignored by git). The browser calls `api/gemini.php`, never Google directly, so the key is never sent to visitors.
 
 ## Screenshots
 
@@ -260,7 +277,8 @@ Requirements: [XAMPP](https://www.apachefriends.org/) (Apache + PHP 8 + MariaDB)
 2. Copy this folder to `C:\xampp\htdocs\urban-jungle-plant-shop`.
 3. Open `http://localhost/phpmyadmin/`, choose **Import**, and import `database/schema.sql`.
 4. Copy `.env.example` to `.env` and change the MySQL password or port if yours are not the XAMPP defaults.
-5. Open `http://localhost/urban-jungle-plant-shop/`.
+5. For the AI recommender, create a key in [Google AI Studio](https://aistudio.google.com/), apply **Restrict to Gemini API only** to it, and set `GEMINI_API_KEY=your-key` in `.env`. Without a key, the home page still works using the offline scorer.
+6. Open `http://localhost/urban-jungle-plant-shop/`.
 
 ### Creating an admin
 

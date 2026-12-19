@@ -55,8 +55,54 @@ function showRecommendation(plant) {
     resultSection.hidden = false;
 }
 
-// The recommendation runs entirely in the browser (no server needed).
-form.addEventListener('submit', (event) => {
+// Parts of the result card that only the offline scoring fills in.
+const scoreDetails = ['.score-row', '#resultSection h3', '#plantReasons', '#petSafety'].map((s) => document.querySelector(s));
+
+// Asks Gemini (through api/gemini.php) to pick from the shop's real plants. Returns the reply text, or null on any failure.
+async function getAiRecommendation(data) {
+    const select = (id) => document.getElementById(id).selectedOptions[0].text;
+    const message = `${data.user_need_text}\nدرجة حرارة المكان: ${data.current_temp}°م، الرطوبة: ${select('humidity')}، الإضاءة: ${select('light')}`
+        + (data.pet_safe_only ? '، وأريد نباتًا آمنًا للقطط والكلاب فقط.' : '.');
+    try {
+        const res = await fetch('api/gemini.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message })
+        });
+        const json = await res.json();
+        return json.status === 'success' ? json.reply : null;
+    } catch {
+        return null;
+    }
+}
+
+function showAiRecommendation(reply) {
+    document.getElementById('plantName').textContent = 'ترشيح المساعد الذكي ✦';
+    const text = document.getElementById('plantDescription');
+    text.textContent = reply;
+    text.style.whiteSpace = 'pre-line';
+    scoreDetails.forEach((el) => { el.style.display = 'none'; });
+    resultSection.hidden = false;
+}
+
+const button = document.getElementById('recommendBtn');
+const buttonLabel = button.innerHTML;
+
+// While waiting for the AI: spinner + text on the button, and the form is locked.
+function setLoading(on) {
+    button.disabled = on;
+    button.classList.toggle('loading', on);
+    button.innerHTML = on ? '<span class="spinner" aria-hidden="true"></span> بندوّر لك على النبات المناسب...' : buttonLabel;
+    form.setAttribute('aria-busy', on);
+}
+
+function scrollToResult(el) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+// Tries the AI first; if it is unavailable, the offline scoring below answers instead.
+form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const payload = {
         user_need_text: document.getElementById('userNeed').value.trim(),
@@ -65,6 +111,19 @@ form.addEventListener('submit', (event) => {
         available_light: document.getElementById('light').value,
         pet_safe_only: document.getElementById('petSafeOnly').checked
     };
+    setLoading(true);
+    resultSection.hidden = true;
+    statusMessage.classList.remove('error');
+    statusMessage.hidden = true;
+    const reply = await getAiRecommendation(payload);
+    setLoading(false);
+    if (reply) {
+        showAiRecommendation(reply);
+        scrollToResult(resultSection);
+        return;
+    }
+    scoreDetails.forEach((el) => { el.style.display = ''; });
+    document.getElementById('plantDescription').style.whiteSpace = '';
     const recommendation = getOfflineRecommendation(payload);
     statusMessage.hidden = !!recommendation;
     resultSection.hidden = true;
@@ -73,4 +132,5 @@ form.addEventListener('submit', (event) => {
         statusMessage.textContent = 'ملقيناش نبات مناسب للشروط دي. جرّب تغيّر الاختيارات.';
         statusMessage.classList.add('error');
     }
+    scrollToResult(recommendation ? resultSection : statusMessage);
 });
