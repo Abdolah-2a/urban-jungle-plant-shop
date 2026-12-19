@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10251d">
+    <title>المتجر | Urban Jungle Plant Shop</title>
+    <!-- Bootstrap: layout grid, navbar, cart offcanvas, checkout modal and form -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+    <!-- Tailwind: product cards. Prefixed with tw- and without its CSS reset so it doesn't fight Bootstrap -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { prefix: 'tw-', corePlugins: { preflight: false } };</script>
+    <link rel="stylesheet" href="shop.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="shop.js" defer></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-md sticky-top site-nav" aria-label="القائمة الرئيسية">
+        <div class="container">
+            <a class="navbar-brand brand" href="../ser.html">غُصن <span>🌿</span> <small>Urban Jungle</small></a>
+            <button class="btn cart-btn order-md-last ms-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartPanel" aria-controls="cartPanel">
+                سلتي <span id="cartCount" class="badge rounded-pill">0</span>
+            </button>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="فتح القائمة">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto gap-md-3">
+                    <li class="nav-item"><a class="nav-link" href="../ser.html">الرئيسية</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="shop.html">المتجر</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../about/about.html">من نحن</a></li>
+                    <li class="nav-item d-none" id="adminItem"><a class="nav-link" href="../admin/admin.html">لوحة الأدمن</a></li>
+                    <li class="nav-item"><a class="nav-link login-link" href="../login/log.html">تسجيل الدخول</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <section class="hero p-4 p-md-5 mb-5">
+            <p class="eyebrow">مشتل غُصن · نباتات مختارة بعناية</p>
+            <h1>خلي بيتك <span>أخضر</span></h1>
+            <p class="lead-copy">اختار نبتتك حسب الإضاءة اللي عندك ومستوى العناية اللي يناسبك. كل الأسعار بالجنيه المصري.</p>
+            <a class="btn hero-link" href="#plants">اكتشف النباتات ↓</a>
+        </section>
+
+        <div class="row g-4" id="plants">
+            <aside class="col-lg-3">
+                <form id="filters" class="filters p-3" aria-label="فلترة النباتات">
+                    <h2 class="h5 mb-3">فلترة</h2>
+                    <label class="form-label" for="search">بحث</label>
+                    <input class="form-control mb-3" id="search" type="search" placeholder="اسم النبتة...">
+
+                    <label class="form-label" for="light">الإضاءة</label>
+                    <select class="form-select mb-3" id="light">
+                        <option value="all">الكل</option>
+                        <option value="low">ضعيفة</option>
+                        <option value="medium">غير مباشرة</option>
+                        <option value="bright">ساطعة غير مباشرة</option>
+                        <option value="direct">شمس مباشرة</option>
+                    </select>
+
+                    <label class="form-label" for="difficulty">مستوى العناية</label>
+                    <select class="form-select mb-3" id="difficulty">
+                        <option value="all">الكل</option>
+                        <option value="easy">سهلة</option>
+                        <option value="medium">متوسطة</option>
+                        <option value="hard">صعبة</option>
+                    </select>
+
+                    <label class="form-label" for="maxPrice">أقصى سعر: <bdi id="maxPriceLabel"></bdi></label>
+                    <input class="form-range mb-3" id="maxPrice" type="range" min="0" max="2000" step="50">
+
+                    <label class="form-label" for="sort">الترتيب</label>
+                    <select class="form-select mb-3" id="sort">
+                        <option value="default">الترتيب المقترح</option>
+                        <option value="price-asc">السعر: الأقل أولًا</option>
+                        <option value="price-desc">السعر: الأعلى أولًا</option>
+                        <option value="name">الاسم: أبجدي</option>
+                    </select>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="petSafe">
+                        <label class="form-check-label" for="petSafe">آمنة للحيوانات فقط</label>
+                    </div>
+                    <button class="btn btn-outline-secondary w-100" type="reset">مسح الفلاتر</button>
+                </form>
+            </aside>
+
+            <section class="col-lg-9">
+                <p class="text-secondary small mb-3" id="resultCount" aria-live="polite"></p>
+                <div id="plantsGrid" class="row g-4"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer py-4 mt-5">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <a href="../ser.html">غُصن 🌿</a><span>نباتات صغيرة، فرق كبير.</span><a href="../about/about.html">عن المشتل</a>
+        </div>
+    </footer>
+
+    <!-- Cart (Bootstrap offcanvas). Contents come from api/cart.php (PHP session) -->
+    <div class="offcanvas offcanvas-start cart-panel" tabindex="-1" id="cartPanel" aria-labelledby="cartTitle">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title h5" id="cartTitle">سلّة النباتات</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="إغلاق"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="cartItems" class="flex-grow-1"></div>
+            <div class="border-top pt-3">
+                <div class="d-flex justify-content-between mb-3"><span>الإجمالي</span><strong class="price"><bdi id="cartTotal">0 ج.م</bdi></strong></div>
+                <button id="checkoutBtn" class="btn btn-success w-100 mb-2" type="button">إتمام الطلب</button>
+                <button id="clearCart" class="btn btn-outline-secondary w-100" type="button">إفراغ السلّة</button>
+                <p class="text-secondary small text-center mt-2 mb-0">تسجيل الدخول مطلوب قبل إتمام الطلب.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout form (Bootstrap modal). Submits to api/orders.php -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="checkoutForm" novalidate>
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="checkoutTitle">بيانات التوصيل</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="custName">الاسم</label>
+                            <input class="form-control" id="custName" maxlength="100" autocomplete="name" required>
+                            <div class="invalid-feedback">اكتب اسمك.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="custPhone">رقم الموبايل</label>
+                            <input class="form-control" id="custPhone" type="tel" dir="ltr" autocomplete="tel" pattern="\+?[0-9]{8,15}" placeholder="01xxxxxxxxx" required>
+                            <div class="invalid-feedback">رقم موبايل من 8 لـ 15 رقم.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="custAddress">العنوان</label>
+                            <textarea class="form-control" id="custAddress" rows="2" minlength="5" maxlength="255" autocomplete="street-address" required></textarea>
+                            <div class="invalid-feedback">اكتب العنوان بالتفصيل.</div>
+                        </div>
+                        <p class="mb-0">الإجمالي: <strong class="price"><bdi id="checkoutTotal"></bdi></strong> · الدفع عند الاستلام</p>
+                        <div id="checkoutError" class="alert alert-danger mt-3 mb-0 d-none" role="alert"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">رجوع</button>
+                        <button type="submit" class="btn btn-success">تأكيد الطلب</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 start-0 p-3">
+        <div id="toast" class="toast align-items-center border-0" role="status" aria-live="polite" aria-atomic="true">
+            <div class="d-flex"><div class="toast-body" id="toastBody"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="إغلاق"></button></div>
+        </div>
+    </div>
+</body>
+</html>

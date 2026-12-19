@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10251d">
+    <meta name="google-client-id" content="806604541752-44gnt106dvk8936vcr4r32nlj3rcidf8.apps.googleusercontent.com">
+    <title>تسجيل الدخول | Urban Jungle</title>
+    <link rel="stylesheet" href="css.css">
+    <script src="https://accounts.google.com/gsi/client" defer></script>
+    <script src="js.js" defer></script>
+</head>
+<body>
+    <main class="auth-shell">
+        <a class="brand" href="../ser.html">غُصن <span>🌿</span></a>
+        <section class="auth-card" aria-live="polite">
+            <a class="back-link" id="backLink" href="../ser.html">العودة للموقع</a>
+            <div class="brand-mark" aria-hidden="true">🪴</div>
+            <div id="loginBox" class="auth-view">
+                <p class="eyebrow">سعيدين بعودتك</p>
+                <h1>تسجيل الدخول</h1>
+                <p class="intro">سجّل دخولك عشان تكمل طلب نباتاتك.</p>
+                <form id="loginForm">
+                    <label for="loginEmail">البريد الإلكتروني</label>
+                    <input type="email" autocomplete="email" placeholder="name@example.com" id="loginEmail" required>
+                    <label for="loginPass">كلمة المرور</label>
+                    <input type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" id="loginPass" required>
+                    <button class="main-btn" type="submit">دخول</button>
+                </form>
+                <p class="switch-copy">لسه معندكش حساب؟ <button class="toggle-link" type="button" data-show="signup">إنشاء حساب</button></p>
+            </div>
+            <div id="googleSignIn" class="google-signin-area">
+                <div class="google-divider"><span>أو</span></div>
+                <div id="googleButton" class="google-button"></div>
+            </div>
+            <div id="signupBox" class="auth-view hidden">
+                <p class="eyebrow">أهلًا بيك في غُصن</p>
+                <h1>إنشاء حساب</h1>
+                <p class="intro">أنشئ حسابك وابدأ اختار نباتاتك.</p>
+                <form id="signupForm">
+                    <label for="regName">الاسم</label>
+                    <input type="text" autocomplete="name" placeholder="اسمك بالكامل" id="regName" maxlength="100" required>
+                    <label for="regEmail">البريد الإلكتروني</label>
+                    <input type="email" autocomplete="email" placeholder="name@example.com" id="regEmail" maxlength="254" required>
+                    <label for="regPass">كلمة المرور</label>
+                    <input type="password" autocomplete="new-password" placeholder="٨ أحرف على الأقل" id="regPass" minlength="8" required>
+                    <button class="main-btn" type="submit">إنشاء الحساب</button>
+                </form>
+                <p class="switch-copy">عندك حساب؟ <button class="toggle-link" type="button" data-show="login">تسجيل الدخول</button></p>
+            </div>
+            <p id="authMessage" class="message" role="status" hidden></p>
+        </section>
+        <p class="auth-footer">نباتات صغيرة، فرق كبير.</p>
+
+    </main>
+</body>
+</html>

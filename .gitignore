@@ -1,0 +1,13 @@
+.env
+vendor/
+node_modules/
+/.idea
+/.vscode
+/.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+
+
+*.log
+.impeccable/
